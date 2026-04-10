@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>STAGE Performance Report — 30 Mar to 5 Apr 2026</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #1a1a1a; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; }
+  h1 { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+  .subtitle { font-size: 14px; color: #666; margin-bottom: 1.5rem; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .tab { padding: 8px 22px; font-size: 14px; border-radius: 20px; border: 1px solid #ddd; background: #fff; cursor: pointer; font-weight: 400; }
+  .tab.active { background: #534AB7; color: #fff; border-color: #534AB7; font-weight: 500; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Total spend box */
+  .total-box { text-align: center; padding: 2rem 1rem 1.5rem; border: 1px solid #e0e0e0; border-radius: 14px; background: #fff; margin-bottom: 1.5rem; }
+  .total-label { font-size: 13px; color: #888; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .total-amount { font-size: 48px; font-weight: 600; color: #1a1a1a; margin-bottom: 20px; }
+  .split-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .split-grid.two { grid-template-columns: 1fr 1fr; }
+  .card-blue { background: #EBF4FF; border-radius: 12px; padding: 18px; border-left: 4px solid #185FA5; }
+  .card-blue .clabel { font-size: 13px; color: #185FA5; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .card-blue .cval { font-size: 32px; font-weight: 600; color: #185FA5; }
+  .card-blue .csub { font-size: 13px; color: #185FA5; opacity: 0.85; margin-top: 6px; }
+  .card-gray { background: #f9f9f9; border-radius: 12px; padding: 18px; border-left: 4px solid #ccc; }
+  .card-gray .clabel { font-size: 13px; color: #666; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .card-gray .cval { font-size: 32px; font-weight: 600; color: #1a1a1a; }
+  .card-gray .csub { font-size: 13px; color: #888; margin-top: 6px; }
+  .card-sm { background: #f9f9f9; border-radius: 10px; padding: 14px 16px; }
+  .card-sm .clabel { font-size: 13px; color: #888; margin-bottom: 4px; }
+  .card-sm .cval { font-size: 22px; font-weight: 600; }
+  .card-sm .csub { font-size: 13px; color: #aaa; margin-top: 4px; }
+
+  /* Section headers */
+  .sec-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; margin-top: 1.5rem; }
+
+  /* Tables */
+  .tbl-wrap { border: 1px solid #e0e0e0; border-radius: 12px; overflow: hidden; margin-bottom: 1.5rem; background: #fff; }
+  .tbl-head { background: #f9f9f9; padding: 12px 16px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; }
+  .tbl-head span { font-size: 14px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; }
+  th { padding: 13px 12px; text-align: center; font-weight: 600; font-size: 14px; color: #555; background: #f9f9f9; border-bottom: 1px solid #e0e0e0; }
+  th:first-child { text-align: left; }
+  td { padding: 15px 12px; text-align: center; font-size: 15px; border-bottom: 1px solid #f0f0f0; }
+  td:first-child { text-align: left; font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .total-row td { background: #f9f9f9; font-weight: 600; }
+  .blue-row td:first-child { color: #185FA5; }
+
+  /* Blue table header */
+  .tbl-head-blue { background: #EBF4FF; border-bottom: 1px solid #B5D4F4; }
+  .tbl-head-blue span { color: #185FA5; }
+  .tbl-wrap-blue { border-color: #B5D4F4; }
+
+  /* Comparison rows */
+  .cmp-row { display: grid; grid-template-columns: 1.2fr 1fr 1fr; padding: 12px 0; border-bottom: 1px solid #f0f0f0; align-items: center; }
+  .cmp-row:last-child { border-bottom: none; }
+  .cmp-label { font-size: 15px; color: #666; }
+  .cmp-with { font-size: 15px; font-weight: 600; color: #185FA5; text-align: center; }
+  .cmp-without { font-size: 15px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .diff-good { font-size: 12px; color: #1D9E75; }
+  .diff-bad { font-size: 12px; color: #E24B4A; }
+  .cmp-header { display: grid; grid-template-columns: 1.2fr 1fr 1fr; padding: 12px 16px; background: #f9f9f9; border-bottom: 1px solid #e0e0e0; }
+  .cmp-header span { font-size: 14px; font-weight: 600; color: #555; }
+  .cmp-header span:nth-child(2) { color: #185FA5; text-align: center; }
+  .cmp-header span:nth-child(3) { text-align: center; }
+  .cmp-body { padding: 0 16px; }
+
+  /* CAC colors */
+  .cac-good { color: #1D9E75; font-weight: 600; }
+  .cac-mid  { color: #BA7517; font-weight: 600; }
+  .cac-bad  { color: #E24B4A; font-weight: 600; }
+
+  /* Badge */
+  .badge { font-size: 13px; padding: 5px 12px; border-radius: 4px; font-weight: 600; }
+  .badge-green { background: #1D9E7522; color: #1D9E75; }
+  .badge-amber { background: #BA751722; color: #BA7517; }
+
+  /* Verdict */
+  .verdict { padding: 1.25rem 1.5rem; border-radius: 10px; background: #f9f9f9; margin-bottom: 1.5rem; font-size: 15px; }
+  .verdict strong { font-weight: 600; }
+
+  /* Summary box */
+  .summary { padding: 1.25rem 1.5rem; border-radius: 10px; background: #f9f9f9; border-left: 4px solid #534AB7; }
+  .summary p { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+  .summary ul { font-size: 15px; color: #555; padding-left: 1.2rem; line-height: 2.2; }
+
+  /* Metric cards grid */
+  .metric-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; padding: 16px; }
+  .metric-item { background: #f9f9f9; border-radius: 8px; padding: 12px 14px; }
+  .metric-item .ml { font-size: 13px; color: #888; margin-bottom: 4px; }
+  .metric-item .mv { font-size: 18px; font-weight: 600; }
+  .note { padding: 0 16px 14px; font-size: 13px; color: #aaa; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>STAGE Performance Report</h1>
+  <p class="subtitle">Meta App · Week: 30 Mar – 5 Apr 2026</p>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('all')">All Markets</button>
+    <button class="tab" onclick="showTab('rj')">RJ</button>
+    <button class="tab" onclick="showTab('hr')">HR</button>
+    <button class="tab" onclick="showTab('bh')">BH</button>
+    <button class="tab" onclick="showTab('gj')">GJ</button>
+  </div>
+
+  <!-- ALL MARKETS -->
+  <div id="tab-all" class="section active">
+    <div class="total-box">
+      <div class="total-label">Total Spend — Week 30 Mar to 5 Apr</div>
+      <div class="total-amount">₹1.62 Cr</div>
+      <div class="split-grid">
+        <div class="card-blue">
+          <div class="clabel">Meta App</div>
+          <div class="cval">₹78.3L</div>
+          <div class="csub">30,772 trials</div>
+        </div>
+        <div class="card-gray">
+          <div class="clabel">Google App</div>
+          <div class="cval">₹74.4L</div>
+          <div class="csub">30,483 trials</div>
+        </div>
+        <div class="card-gray">
+          <div class="clabel">Meta Web</div>
+          <div class="cval">₹9.2L</div>
+          <div class="csub">4,399 trials</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-title">Channel Scorecard</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>Channel</th><th>Spend</th><th>Trials</th><th>CAC</th><th>CPM</th><th>CTR</th><th>IR%</th><th>TR%</th><th>TCR</th><th>Decision</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td>Meta App</td><td>₹78.3L</td><td>30,772</td><td class="cac-mid">₹255</td><td>₹56</td><td>0.99%</td><td>8.11%</td><td>27.41%</td><td>24.69%</td>
+            <td><span class="badge badge-green">SCALE</span></td>
+          </tr>
+          <tr>
+            <td>Google App</td><td>₹74.4L</td><td>30,483</td><td class="cac-good">₹244</td><td>₹36</td><td>1.04%</td><td>9.31%</td><td>15.25%</td><td>26.93%</td>
+            <td><span class="badge badge-amber">OPTIMIZE TR</span></td>
+          </tr>
+          <tr>
+            <td>Meta Web</td><td>₹9.2L</td><td>4,399</td><td class="cac-good">₹210</td><td>₹76</td><td>1.18%</td><td>—</td><td>—</td><td>24.16%</td>
+            <td><span class="badge badge-green">SCALE</span></td>
+          </tr>
+          <tr class="total-row">
+            <td>Total</td><td>₹1.62Cr</td><td>65,654</td><td>₹247</td><td>₹45</td><td>1.03%</td><td>8.9%</td><td>19.8%</td><td>25.7%</td><td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-title">Meta App — With CSL vs Without CSL</div>
+    <div class="tbl-wrap tbl-wrap-blue">
+      <div class="tbl-head tbl-head-blue">
+        <span>Meta App Total: ₹78.3L · IR 8.11% · TR 27.41% · TCR 24.69%</span>
+      </div>
+      <table>
+        <thead><tr>
+          <th>Segment</th><th>Spend</th><th>CPM</th><th>CPC</th><th>CTR</th><th>CPI</th><th>CAC</th><th>IR%</th><th>TR%</th><th>TCR</th><th>30min%</th><th>Click/Trial</th>
+        </tr></thead>
+        <tbody>
+          <tr class="blue-row">
+            <td>With CSL</td><td>₹42.6L</td><td>₹55</td><td>₹5.41</td><td>1.02%</td><td>₹69</td><td class="cac-mid">₹283</td><td>7.8%</td><td>24%</td><td>24%</td><td>42%</td><td>1.91%</td>
+          </tr>
+          <tr>
+            <td>Without CSL</td><td>₹37.1L</td><td>₹57</td><td>₹5.91</td><td>0.97%</td><td>₹70</td><td class="cac-good">₹230</td><td>8.5%</td><td>30%</td><td>25%</td><td>42%</td><td>2.57%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-title">Google App</div>
+    <div class="tbl-wrap">
+      <div class="tbl-head">
+        <span>Total ₹74.4L · IR 9.31% · TR 15.25% · TCR 26.93%</span>
+        <span class="badge badge-amber">OPTIMIZE TR</span>
+      </div>
+      <div class="metric-grid">
+        <div class="metric-item"><div class="ml">Total Spend</div><div class="mv">₹74.4L</div></div>
+        <div class="metric-item"><div class="ml">Trials</div><div class="mv">30,483</div></div>
+        <div class="metric-item"><div class="ml">CAC</div><div class="mv cac-good">₹244</div></div>
+        <div class="metric-item"><div class="ml">CPM</div><div class="mv">₹36</div></div>
+        <div class="metric-item"><div class="ml">CTR</div><div class="mv">1.04%</div></div>
+        <div class="metric-item"><div class="ml">IR%</div><div class="mv">9.31%</div></div>
+        <div class="metric-item"><div class="ml">TR%</div><div class="mv">15.25%</div></div>
+        <div class="metric-item"><div class="ml">TCR</div><div class="mv">26.93%</div></div>
+      </div>
+      <div class="note">* With CSL / Without CSL breakdown available nahi hai Google App ke liye</div>
+    </div>
+
+    <div class="sec-title">Meta Web</div>
+    <div class="tbl-wrap">
+      <div class="tbl-head">
+        <span>Total ₹9.2L · TCR 24.16%</span>
+        <span class="badge badge-green">SCALE</span>
+      </div>
+      <div class="metric-grid">
+        <div class="metric-item"><div class="ml">Total Spend</div><div class="mv">₹9.2L</div></div>
+        <div class="metric-item"><div class="ml">Trials</div><div class="mv">4,399</div></div>
+        <div class="metric-item"><div class="ml">CAC</div><div class="mv cac-good">₹210</div></div>
+        <div class="metric-item"><div class="ml">CPM</div><div class="mv">₹76</div></div>
+        <div class="metric-item"><div class="ml">CTR</div><div class="mv">1.18%</div></div>
+        <div class="metric-item"><div class="ml">IR%</div><div class="mv">—</div></div>
+        <div class="metric-item"><div class="ml">TR%</div><div class="mv">—</div></div>
+        <div class="metric-item"><div class="ml">TCR</div><div class="mv">24.16%</div></div>
+      </div>
+    </div>
+
+    <div class="summary">
+      <p>Overall Summary</p>
+      <ul>
+        <li><strong>RJ & HR</strong> — CSL clearly better on CAC and IR. Scale karo.</li>
+        <li><strong>BH</strong> — Without CSL ka CAC better (₹263 vs ₹320). CSL creatives improve karne ki zaroorat.</li>
+        <li><strong>GJ</strong> — Without CSL better abhi. CSL sirf ₹7K spend — too early to judge.</li>
+        <li><strong>Best CAC overall</strong> — RJ With CSL ₹183 — sabse efficient market.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RJ -->
+  <div id="tab-rj" class="section">
+    <h2 style="font-size:18px;font-weight:600;margin-bottom:1rem;">RJ — Rajasthan</h2>
+    <div class="total-box">
+      <div class="total-label">Total Spend</div>
+      <div class="total-amount">₹38.9L</div>
+      <div class="split-grid two">
+        <div class="card-blue">
+          <div class="clabel">With CSL</div>
+          <div class="cval">₹1.9L</div>
+          <div class="csub">CAC ₹183 · IR 9.6% · TR 23%</div>
+        </div>
+        <div class="card-gray">
+          <div class="clabel">Without CSL</div>
+          <div class="cval">₹37.1L</div>
+          <div class="csub">CAC ₹230 · IR 8.5% · TR 30%</div>
+        </div>
+      </div>
+    </div>
+    <div class="sec-title">Detailed Comparison</div>
+    <div class="tbl-wrap">
+      <div class="cmp-header">
+        <span>Metric</span><span>With CSL</span><span>Without CSL</span>
+      </div>
+      <div class="cmp-body">
+        <div class="cmp-row"><span class="cmp-label">CPM</span><span class="cmp-with">₹40</span><span class="cmp-without">₹57 <span class="diff-good">(-29.8%)</span></span></div>
+        <div class="cmp-row"><span class="cmp-label">CPC</span><span class="cmp-with">₹4.05</span><span class="cmp-without">₹5.91 <span class="diff-good">(-31.5%)</span></span></div>
+        <div class="cmp-row"><span class="cmp-label">CTR%</span><span class="cmp-with">0.98%</span><span class="cmp-without">0.97%</span></div>
+        <div class="cmp-row"><span class="cmp-label">CPI</span><span class="cmp-with">₹42</span><span class="cmp-without">₹70 <span class="diff-good">(-40%)</span></span></div>
+        <div class="cmp-row"><span class="cmp-label">CAC</span><span class="cmp-with cac-good">₹183</span><span class="cmp-without cac-mid">₹230 <span class="diff-good">(-20.4%)</span></span></div>
+        <div class="cmp-row"><span class="cmp-label">IR%</span><span class="cmp-with">9.6%</span><span class="cmp-without">8.5% <span class="diff-bad">(+12.9%)</span></span></div>
+        <div class="cmp-row"><span class="cmp-label">TR%</span><span class="cmp-with">23%</span><span class="cmp-without">30% <span class="diff-bad">(-23.3%)</span></span></div>
+        <div class="cmp-row"><span class="cmp-label">TCR%</span><span class="cmp-with">26%</span><span class="cmp-without">25%</span></div>
+        <div class="cmp-row"><span class="cmp-label">30min Watch%</span><span class="cmp-with">50%</span><span class="cmp-without">42%</span></div>
+        <div class="cmp-row"><span class="cmp-label">Click/Trial%</span><span class="cmp-with">2.21%</span><span class="cmp-without">2.57%</span></div>
+      </div>
+    </div>
+    <div class="verdict" style="border-left:4px solid #1D9E75;">
+      <strong>Verdict:</strong> CSL clearly wins — CAC 21% cheaper (₹183 vs ₹230), better IR (9.6% vs 8.5%). Scale karo CSL mein.
+    </div>
+  </div>
+
+  <!-- HR -->
+  <div id="tab-hr" class="section">
+    <h2 style="font-size:18px;font-weight:600;margin-bottom:1rem;">HR — Haryana</h2>
+    <div class="total-box">
+      <div class="total-label">Total Spend</div>
+      <div class="total-amount">₹13.8L</div>
+      <div class="split-grid two">
+        <div class="card-blue">
+          <div class="clabel">With CSL</div>
+          <div class="cval">₹7.9L</div>
+          <div class="csub">CAC ₹235 · IR 11.0% · TR 25%</div>
+        </div>
+        <div class="card-gray">
+          <div class="clabel">Without CSL</div>
+          <div class="cval">₹5.9L</div>
+          <div class="csub">CAC ₹269 · IR 10.6% · TR 34%</div>
+        </div>
+      </div>
+    </div>
+    <div class="sec-title">Detailed Comparison</div>
+    <div class="tbl-wrap">
+      <div class="cmp-header">
+        <span>Metric</span><span>With CSL</span><span>Without CSL</span>
+      </div>
+      <div class="cmp-body">
+        <div class="cmp-row"><span class="cmp-label">CPM</span><span class="cmp-with">₹50</span><span class="cmp-without">₹83 <span class="diff-good">(-39.8%)</span></span></div>
+        <div class="cmp-row"><span class="cmp-label">CPC</span><span class="cmp-with">₹6.35</span><span class="cmp-without">₹9.75 <span class="diff-good">(-34.9%)</span></span></div>
+        <div class="cmp-row"><span class="cmp-label">CTR%</span><span class="cmp-with">0.79%</span><span class="cmp-without">0.86%</span></div>
+        <div class="cmp-row"><span class="cmp-label">CPI</span><span class="cmp-with">₹58</span><span class="cmp-without">₹92 <span class="diff-good">(-37%)</span></span></div>
+        <div class="cmp-row"><span class="cmp-label">CAC</span><span class="cmp-with cac-mid">₹235</span><span class="cmp-without cac-mid">₹269 <span class="diff-good">(-12.6%)</span></span></div>
+        <div class="cmp-row"><span class="cmp-label">IR%</span><span class="cmp-with">11.0%</span><span class="cmp-without">10.6%</span></div>
+        <div class="cmp-row"><span class="cmp-label">TR%</span><span class="cmp-with">25%</span><span class="cmp-without">34%</span></div>
+        <div class="cmp-row"><span class="cmp-label">TCR%</span><span class="cmp-with">27%</span><span class="cmp-without">23%</span></div>
+        <div class="cmp-row"><span class="cmp-label">30min Watch%</span><span class="cmp-with">50%</span><span class="cmp-without">27%</span></div>
+        <div class="cmp-row"><span class="cmp-label">Click/Trial%</span><span class="cmp-with">2.7%</span><span class="cmp-without">3.62%</span></div>
+      </div>
+    </div>
+    <div class="verdict" style="border-left:4px solid #1D9E75;">
+      <strong>Verdict:</strong> CSL better — CAC ₹235 vs ₹269 (13% cheaper), IR better (11.0% vs 10.6%), 30min watch% bhi aage (50% vs 27%).
+    </div>
+  </div>
+
+  <!-- BH -->
+  <div id="tab-bh" class="section">
+    <h2 style="font-size:18px;font-weight:600;margin-bottom:1rem;">BH — Bhojpuri</h2>
+    <div class="total-box">
+      <div class="total-label">Total Spend</div>
+      <div class="total-amount">₹17.5L</div>
+      <div class="split-grid two">
+        <div class="card-blue">
+          <div class="clabel">With CSL</div>
+          <div class="cval">₹8.3L</div>
+          <div class="csub">CAC ₹320 · IR 7.1% · TR 31%</div>
+        </div>
+        <div class="card-gray">
+          <div class="clabel">Without CSL</div>
+          <div class="cval">₹9.2L</div>
+          <div class="csub">CAC ₹263 · IR 6.6% · TR 35%</div>
+        </div>
+      </div>
+    </div>
+    <div class="sec-title">Detailed Comparison</div>
+    <div class="tbl-wrap">
+      <div class="cmp-header">
+        <span>Metric</span><span>With CSL</span><span>Without CSL</span>
+      </div>
+      <div class="cmp-body">
+        <div class="cmp-row"><span class="cmp-label">CPM</span><span class="cmp-with">₹60</span><span class="cmp-without">₹77 <span class="diff-good">(-22.1%)</span></span></div>
+        <div class="cmp-row"><span class="cmp-label">CPC</span><span class="cmp-with">₹6.98</span><span class="cmp-without">₹6.06</span></div>
+        <div class="cmp-row"><span class="cmp-label">CTR%</span><span class="cmp-with">0.86%</span><span class="cmp-without">1.26%</span></div>
+        <div class="cmp-row"><span class="cmp-label">CPI</span><span class="cmp-with">₹99</span><span class="cmp-without">₹91</span></div>
+        <div class="cmp-row"><span class="cmp-label">CAC</span><span class="cmp-with cac-bad">₹320</span><span class="cmp-without cac-mid">₹263 <span class="diff-bad">(+21.7%)</span></span></div>
+        <div class="cmp-row"><span class="cmp-label">IR%</span><span class="cmp-with">7.1%</span><span class="cmp-without">6.6%</span></div>
+        <div class="cmp-row"><span class="cmp-label">TR%</span><span class="cmp-with">31%</span><span class="cmp-without">35%</span></div>
+        <div class="cmp-row"><span class="cmp-label">TCR%</span><span class="cmp-with">23%</span><span class="cmp-without">23%</span></div>
+        <div class="cmp-row"><span class="cmp-label">30min Watch%</span><span class="cmp-with">43%</span><span class="cmp-without">39%</span></div>
+        <div class="cmp-row"><span class="cmp-label">Click/Trial%</span><span class="cmp-with">2.18%</span><span class="cmp-without">2.31%</span></div>
+      </div>
+    </div>
+    <div class="verdict" style="border-left:4px solid #BA7517;">
+      <strong>Verdict:</strong> Mixed — Without CSL ka CAC better (₹263 vs ₹320). BH mein CSL creatives improve karne ki zaroorat hai.
+    </div>
+  </div>
+
+  <!-- GJ -->
+  <div id="tab-gj" class="section">
+    <h2 style="font-size:18px;font-weight:600;margin-bottom:1rem;">GJ — Gujarati</h2>
+    <div class="total-box">
+      <div class="total-label">Total Spend</div>
+      <div class="total-amount">₹2.96L</div>
+      <div class="split-grid two">
+        <div class="card-blue">
+          <div class="clabel">With CSL</div>
+          <div class="cval">₹7.1K</div>
+          <div class="csub">CAC ₹397 · IR 15.3% · TR 16%</div>
+        </div>
+        <div class="card-gray">
+          <div class="clabel">Without CSL</div>
+          <div class="cval">₹2.89L</div>
+          <div class="csub">CAC ₹267 · IR 7.1% · TR 24%</div>
+        </div>
+      </div>
+    </div>
+    <div class="sec-title">Detailed Comparison</div>
+    <div class="tbl-wrap">
+      <div class="cmp-header">
+        <span>Metric</span><span>With CSL</span><span>Without CSL</span>
+      </div>
+      <div class="cmp-body">
+        <div class="cmp-row"><span class="cmp-label">CPM</span><span class="cmp-with">₹98</span><span class="cmp-without">₹49 <span class="diff-bad">(+100%)</span></span></div>
+        <div class="cmp-row"><span class="cmp-label">CPC</span><span class="cmp-with">₹9.92</span><span class="cmp-without">₹4.53 <span class="diff-bad">(+119%)</span></span></div>
+        <div class="cmp-row"><span class="cmp-label">CTR%</span><span class="cmp-with">0.99%</span><span class="cmp-without">1.08%</span></div>
+        <div class="cmp-row"><span class="cmp-label">CPI</span><span class="cmp-with">₹65</span><span class="cmp-without">₹64</span></div>
+        <div class="cmp-row"><span class="cmp-label">CAC</span><span class="cmp-with cac-bad">₹397</span><span class="cmp-without cac-mid">₹267 <span class="diff-bad">(+48.7%)</span></span></div>
+        <div class="cmp-row"><span class="cmp-label">IR%</span><span class="cmp-with">15.3%</span><span class="cmp-without">7.1%</span></div>
+        <div class="cmp-row"><span class="cmp-label">TR%</span><span class="cmp-with">16%</span><span class="cmp-without">24%</span></div>
+        <div class="cmp-row"><span class="cmp-label">TCR%</span><span class="cmp-with">11%</span><span class="cmp-without">24%</span></div>
+        <div class="cmp-row"><span class="cmp-label">30min Watch%</span><span class="cmp-with">44%</span><span class="cmp-without">45%</span></div>
+        <div class="cmp-row"><span class="cmp-label">Click/Trial%</span><span class="cmp-with">2.5%</span><span class="cmp-without">1.7%</span></div>
+      </div>
+    </div>
+    <div class="verdict" style="border-left:4px solid #BA7517;">
+      <strong>Verdict:</strong> Without CSL better abhi — CAC ₹267 vs ₹397. CSL sirf ₹7K spend — too early to judge.
+    </div>
+  </div>
+
+</div>
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    event.target.classList.add('active');
+  }
+</script>
+</body>
+</html>
